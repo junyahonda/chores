@@ -11,6 +11,7 @@ start are saved in the link’s URL fragment. Anyone with the link can read it.
 Edits don’t change links you’ve already sent, so share a fresh link after editing.
 After the first online load, you can reopen the chart’s link offline on the same
 device. In supported browsers you can also install Chore Chart to your home screen.
+Opening the app without a chart link restores the last chart used in that browser.
 
 ## Run locally
 

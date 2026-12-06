@@ -15,17 +15,38 @@ const notice = byId('notice');
 const shareStatus = byId('share-status');
 const manualLink = byId('manual-link');
 const shareButton = byId('share-link');
+const LAST_CHART_KEY = 'chore-chart:last-chart';
 
 let chart;
+let isNewChart;
 let selectedWeek = null;
+
+function readLastChart() {
+  try {
+    const code = localStorage.getItem(LAST_CHART_KEY);
+    return code ? decodeChart(code) : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberChart() {
+  try {
+    localStorage.setItem(LAST_CHART_KEY, encodeChart(chart));
+  } catch {
+    // The URL still works if browser storage is unavailable.
+  }
+}
 
 function loadChart() {
   const code = location.hash.slice(1);
-  const decoded = code ? decodeChart(code) : null;
-  const { week, ...loadedChart } = decoded ?? { start: weekStart(), people: [], chores: [] };
+  const restored = code ? decodeChart(code) : readLastChart();
+  const { week, ...loadedChart } = restored ?? { start: weekStart(), people: [], chores: [] };
   chart = loadedChart;
-  selectedWeek = week ?? null;
-  notice.hidden = !code || Boolean(decoded);
+  isNewChart = !restored;
+  selectedWeek = code ? week ?? null : null;
+  if (code && restored) rememberChart();
+  notice.hidden = !code || Boolean(restored);
   notice.textContent = notice.hidden ? '' : 'This link isn’t a valid chore chart. You can still start a new one below.';
   resetShare();
   render();
@@ -38,8 +59,10 @@ function chartUrl(week) {
 }
 
 function saveChart() {
-  if (!location.hash || !notice.hidden) chart.start = weekStart();
+  if (isNewChart) chart.start = weekStart();
+  isNewChart = false;
   history.replaceState(null, '', chartUrl(selectedWeek ?? undefined));
+  rememberChart();
   notice.hidden = true;
   resetShare();
   render();
