@@ -5,9 +5,12 @@ arrows to see who’s assigned each week. The chart assigns chores in order and
 moves each chore to the next person every Monday.
 
 Use **Copy share link** to send your chart, or **Share** on supported phones.
+Share links open to the week you were viewing.
 There’s no account or server-side storage: the people, chores, and rotation
 start are saved in the link’s URL fragment. Anyone with the link can read it.
 Edits don’t change links you’ve already sent, so share a fresh link after editing.
+After the first online load, you can reopen the chart’s link offline on the same
+device. In supported browsers you can also install Chore Chart to your home screen.
 
 ## Run locally
 

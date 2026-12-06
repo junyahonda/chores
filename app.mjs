@@ -1,4 +1,4 @@
-import { assignmentsFor, decodeChart, encodeChart, weekStart, WEEK_MS } from './chart.mjs';
+import { assignmentsFor, decodeChart, encodeChart, hasName, weekStart, WEEK_MS } from './chart.mjs';
 
 const byId = id => document.getElementById(id);
 const dateFormat = new Intl.DateTimeFormat(undefined, {
@@ -22,22 +22,24 @@ let selectedWeek = null;
 function loadChart() {
   const code = location.hash.slice(1);
   const decoded = code ? decodeChart(code) : null;
-  chart = decoded ?? { start: weekStart(), people: [], chores: [] };
+  const { week, ...loadedChart } = decoded ?? { start: weekStart(), people: [], chores: [] };
+  chart = loadedChart;
+  selectedWeek = week ?? null;
   notice.hidden = !code || Boolean(decoded);
   notice.textContent = notice.hidden ? '' : 'This link isn’t a valid chore chart. You can still start a new one below.';
   resetShare();
   render();
 }
 
-function chartUrl() {
+function chartUrl(week) {
   const url = new URL(location.href);
-  url.hash = encodeChart(chart);
+  url.hash = encodeChart({ ...chart, week });
   return url.href;
 }
 
 function saveChart() {
   if (!location.hash || !notice.hidden) chart.start = weekStart();
-  history.replaceState(null, '', chartUrl());
+  history.replaceState(null, '', chartUrl(selectedWeek ?? undefined));
   notice.hidden = true;
   resetShare();
   render();
@@ -102,7 +104,31 @@ function render() {
 
 function setupForm(kind, inputId) {
   const input = byId(inputId);
-  input.addEventListener('input', () => input.setCustomValidity(''));
+  const error = byId(`${inputId}-error`);
+  const row = input.closest('.input-row');
+  let frame;
+
+  const revealRow = () => {
+    if (document.activeElement !== input) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (document.activeElement !== input) return;
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const { top, bottom } = row.getBoundingClientRect();
+      if (top < viewportTop + 12 || bottom > viewportTop + viewportHeight - 12) {
+        row.scrollIntoView({ block: 'center', inline: 'nearest' });
+      }
+    });
+  };
+
+  input.addEventListener('focus', revealRow);
+  window.visualViewport?.addEventListener('resize', revealRow);
+  input.addEventListener('input', () => {
+    input.setCustomValidity('');
+    input.removeAttribute('aria-invalid');
+    error.textContent = '';
+  });
   byId(`${kind}-form`).addEventListener('submit', event => {
     event.preventDefault();
     const name = input.value.trim();
@@ -111,6 +137,13 @@ function setupForm(kind, inputId) {
       input.reportValidity();
       return;
     }
+    if (hasName(chart[kind], name)) {
+      input.setAttribute('aria-invalid', 'true');
+      error.textContent = kind === 'people' ? 'That person is already in the chart.' : 'That chore is already in the chart.';
+      return;
+    }
+    input.removeAttribute('aria-invalid');
+    error.textContent = '';
     chart[kind].push(name);
     input.value = '';
     saveChart();
@@ -121,6 +154,7 @@ function goToWeek(step) {
   const current = weekStart();
   const target = (selectedWeek ?? current) + step * WEEK_MS;
   selectedWeek = target === current ? null : target;
+  resetShare();
   renderSchedule();
 }
 
@@ -130,7 +164,7 @@ function resetShare() {
 }
 
 async function copyLink() {
-  const url = chartUrl();
+  const url = chartUrl(selectedWeek ?? weekStart());
   resetShare();
   try {
     await navigator.clipboard.writeText(url);
@@ -156,6 +190,7 @@ byId('next-week').addEventListener('click', event => {
 });
 today.addEventListener('click', () => {
   selectedWeek = null;
+  resetShare();
   renderSchedule();
   byId('next-week').focus();
 });
@@ -164,17 +199,19 @@ shareButton.hidden = typeof navigator.share !== 'function';
 shareButton.addEventListener('click', async () => {
   resetShare();
   try {
-    await navigator.share({ title: 'Chore Chart', url: chartUrl() });
+    await navigator.share({ title: 'Chore Chart', url: chartUrl(selectedWeek ?? weekStart()) });
   } catch (error) {
     if (error.name !== 'AbortError') await copyLink();
   }
 });
-window.addEventListener('hashchange', () => {
-  selectedWeek = null;
-  loadChart();
-});
+window.addEventListener('hashchange', loadChart);
 window.addEventListener('focus', renderSchedule);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) renderSchedule();
 });
 loadChart();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('Offline setup failed:', error);
+  });
+}
