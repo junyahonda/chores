@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6ee">
+    <meta name="description" content="Make a weekly chore chart for your household and share it with a link.">
+    <title>Chore Chart</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div class="eyebrow"><span class="house-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 11 8.5-7 8.5 7M6 10v9h12v-9M10 19v-5h4v5"/></svg></span> THE HOUSEHOLD</div>
+        <h1>Chore Chart</h1>
+        <p>A fairer way to share the work. Chores rotate every Monday.</p>
+      </header>
+
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <section class="card schedule" aria-labelledby="week-title">
+        <div class="schedule-top">
+          <div class="week-nav">
+            <button id="previous-week" class="arrow" type="button" aria-label="Previous week">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+            </button>
+            <div class="week-heading" aria-live="polite" aria-atomic="true">
+              <h2 id="week-title">This week</h2>
+              <p id="week-dates"></p>
+            </div>
+            <button id="next-week" class="arrow" type="button" aria-label="Next week">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+          <button id="today" class="text-button" type="button" hidden>Back to this week</button>
+        </div>
+        <div id="chart-empty" class="empty">
+          <div class="empty-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="18" height="18" rx="4"/><path d="M7 14h18M12 6v4m8-4v4m-8 10 2.5 2.5L20 17"/></svg></div>
+          <h3>Your schedule starts here</h3>
+          <p id="empty-hint">Add people and chores below to see who’s up this week.</p>
+        </div>
+        <div id="chart-filled" class="chart" hidden>
+          <table aria-labelledby="week-title week-dates">
+            <thead><tr><th scope="col">Chore</th><th scope="col">Assigned to</th></tr></thead>
+            <tbody id="assignments"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Household setup</h2>
+        <p class="section-intro">Add the people and chores in your rotation.</p>
+        <div class="setup-grid">
+          <div class="editor">
+            <form id="people-form">
+              <label for="person">People</label>
+              <div class="input-row">
+                <input id="person" type="text" required maxlength="80" placeholder="e.g. Joomya" autocomplete="off" enterkeyhint="done">
+                <button type="submit" aria-label="Add person">Add</button>
+              </div>
+            </form>
+            <ul id="people" class="chips" aria-label="People"></ul>
+          </div>
+          <div class="editor">
+            <form id="chores-form">
+              <label for="chore">Chores</label>
+              <div class="input-row">
+                <input id="chore" type="text" required maxlength="80" placeholder="e.g. Take out trash" autocomplete="off" enterkeyhint="done">
+                <button type="submit" aria-label="Add chore">Add</button>
+              </div>
+            </form>
+            <ul id="chores" class="chips" aria-label="Chores"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="sharing" aria-labelledby="share-title">
+        <div>
+          <h2 id="share-title">Share the chart</h2>
+          <p>Anyone with the link can open this chart. Copy a new link after you make changes.</p>
+        </div>
+        <div class="share-actions">
+          <button id="copy-link" class="primary" type="button">Copy share link</button>
+          <button id="share-link" class="secondary" type="button" hidden>Share</button>
+        </div>
+        <p id="share-status" class="share-status" role="status"></p>
+        <input id="manual-link" type="url" aria-label="Share link" readonly hidden>
+      </section>
+      <noscript><p class="notice">Turn on JavaScript to use the chore chart.</p></noscript>
+    </main>
+  </body>
+</html>
