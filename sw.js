@@ -33,6 +33,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   url.search = '';
+  url.hash = '';
   const isHome = request.mode === 'navigate' && (url.href === scope || url.href === index);
   if (!isHome && !shell.has(request.url)) return;
 
