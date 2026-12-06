@@ -19,6 +19,7 @@ const LAST_CHART_KEY = 'chore-chart:last-chart';
 
 let chart;
 let isNewChart;
+let linkedWeek;
 let selectedWeek = null;
 
 function readLastChart() {
@@ -44,7 +45,8 @@ function loadChart() {
   const { week, ...loadedChart } = restored ?? { start: weekStart(), people: [], chores: [] };
   chart = loadedChart;
   isNewChart = !restored;
-  selectedWeek = code ? week ?? null : null;
+  linkedWeek = code ? week : undefined;
+  selectedWeek = linkedWeek ?? null;
   if (code && restored) rememberChart();
   notice.hidden = !code || Boolean(restored);
   notice.textContent = notice.hidden ? '' : 'This link isn’t a valid chore chart. You can still start a new one below.';
@@ -61,7 +63,7 @@ function chartUrl(week) {
 function saveChart() {
   if (isNewChart) chart.start = weekStart();
   isNewChart = false;
-  history.replaceState(null, '', chartUrl(selectedWeek ?? undefined));
+  history.replaceState(null, '', chartUrl(linkedWeek));
   rememberChart();
   notice.hidden = true;
   resetShare();
@@ -173,10 +175,17 @@ function setupForm(kind, inputId) {
   });
 }
 
+function clearLinkedWeek() {
+  if (linkedWeek === undefined) return;
+  linkedWeek = undefined;
+  history.replaceState(null, '', chartUrl());
+}
+
 function goToWeek(step) {
   const current = weekStart();
   const target = (selectedWeek ?? current) + step * WEEK_MS;
   selectedWeek = target === current ? null : target;
+  if (selectedWeek === null) clearLinkedWeek();
   resetShare();
   renderSchedule();
 }
@@ -213,6 +222,7 @@ byId('next-week').addEventListener('click', event => {
 });
 today.addEventListener('click', () => {
   selectedWeek = null;
+  clearLinkedWeek();
   resetShare();
   renderSchedule();
   byId('next-week').focus();
