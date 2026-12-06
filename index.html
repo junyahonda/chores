@@ -2,10 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f8f6ee">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#f8f6ee" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#171d18" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Make a weekly chore chart for your household and share it with a link.">
     <title>Chore Chart</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.mjs"></script>
   </head>
@@ -56,9 +60,10 @@
             <form id="people-form">
               <label for="person">People</label>
               <div class="input-row">
-                <input id="person" type="text" required maxlength="80" placeholder="e.g. Joomya" autocomplete="off" enterkeyhint="done">
+                <input id="person" type="text" required maxlength="80" placeholder="e.g. Joomya" autocomplete="off" enterkeyhint="done" aria-describedby="person-error">
                 <button type="submit" aria-label="Add person">Add</button>
               </div>
+              <p id="person-error" class="field-error" role="status"></p>
             </form>
             <ul id="people" class="chips" aria-label="People"></ul>
           </div>
@@ -66,9 +71,10 @@
             <form id="chores-form">
               <label for="chore">Chores</label>
               <div class="input-row">
-                <input id="chore" type="text" required maxlength="80" placeholder="e.g. Take out trash" autocomplete="off" enterkeyhint="done">
+                <input id="chore" type="text" required maxlength="80" placeholder="e.g. Take out trash" autocomplete="off" enterkeyhint="done" aria-describedby="chore-error">
                 <button type="submit" aria-label="Add chore">Add</button>
               </div>
+              <p id="chore-error" class="field-error" role="status"></p>
             </form>
             <ul id="chores" class="chips" aria-label="Chores"></ul>
           </div>

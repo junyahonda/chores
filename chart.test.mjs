@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assignmentsFor, decodeChart, encodeChart, WEEK_MS, weekStart } from './chart.mjs';
+import { assignmentsFor, decodeChart, encodeChart, hasName, WEEK_MS, weekStart } from './chart.mjs';
 
 process.env.TZ = 'America/New_York';
 
@@ -47,4 +47,19 @@ test('invalid links are rejected', () => {
   assert.equal(decodeChart(encodeChart({ ...chart, start: start + 1 })), null);
   assert.equal(decodeChart(encodeChart({ ...chart, people: [' '] })), null);
   assert.equal(decodeChart(encodeChart({ ...chart, chores: [3] })), null);
+});
+
+test('a share link includes the viewed Monday without changing the rotation start', () => {
+  const week = start + WEEK_MS;
+  const restored = decodeChart(encodeChart({ ...chart, week }));
+  assert.deepEqual(restored, { ...chart, week });
+  assert.equal(assignmentsFor(restored, restored.week)[0].person, '鈴木');
+  assert.equal(decodeChart(encodeChart({ ...chart, week: week + WEEK_MS / 7 })), null);
+});
+
+test('duplicate names match without surrounding whitespace or case', () => {
+  assert.equal(hasName(['Ada'], ' ada '), true);
+  assert.equal(hasName(['Sweep'], 'SWEEP'), true);
+  assert.equal(hasName(['Sweep'], 'Sweep stairs'), false);
+  assert.equal(hasName([], 'Ada'), false);
 });
